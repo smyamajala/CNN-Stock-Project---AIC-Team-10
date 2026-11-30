@@ -90,22 +90,22 @@ def get_dataloaders():
 
     # 9. Create DataLoaders
     train_loader = DataLoader(
-        train_dataset,
-        batch_size=DataConfig.batch_size,
+        train_dataset, sample_candlesticks
+        batch_size=DataConfig.batch_size, 
         shuffle=True,
         num_workers=0
     )
 
     val_loader = DataLoader(
         val_dataset,
-        batch_size=DataConfig.batch_size,
+        batch_size=DataConfig.batch_size, 
         shuffle=False,
         num_workers=0
     )
 
     test_loader = DataLoader(
         test_dataset,
-        batch_size=DataConfig.batch_size,
+        batch_size=DataConfig.batch_size, 
         shuffle=False,
         num_workers=0
     )

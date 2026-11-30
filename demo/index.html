@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockVision CNN Demo</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #101827;
+      color: #f1f5f9;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    header {
+      margin-bottom: 35px;
+    }
+
+    header h1 {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    header p, .muted {
+      color: #94a3b8;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #164e63;
+      color: #a5f3fc;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 22px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+
+    .card h2 {
+      font-size: 27px;
+      margin: 12px 0 5px;
+    }
+
+    .section-title {
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .upload-area {
+      border: 2px dashed #475569;
+      border-radius: 10px;
+      padding: 35px 15px;
+      text-align: center;
+      margin: 18px 0;
+      cursor: pointer;
+    }
+
+    .upload-area:hover {
+      border-color: #38bdf8;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    button {
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    button:hover {
+      background: #0369a1;
+    }
+
+    button:disabled {
+      background: #475569;
+      cursor: not-allowed;
+    }
+
+    #preview {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      display: none;
+      margin: 15px auto;
+      border-radius: 8px;
+      background: white;
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 10px;
+      background: #0f172a;
+      display: none;
+    }
+
+    .warning {
+      color: #fbbf24;
+      font-size: 13px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .info {
+      line-height: 1.8;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      margin-top: 35px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 16px; }
+      .metrics { grid-template-columns: 1fr; }
+      .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <header>
+    <span class="tag">AI COLLECTIVE PROJECT</span>
+    <h1>StockVision CNN</h1>
+    <p>Using convolutional neural networks to classify
+       stock candlestick chart patterns.</p>
+  </header>
+
+  <h3 class="section-title">Model Evaluation</h3>
+
+  <div class="metrics">
+    <div class="card">
+      <p class="muted">CNN Accuracy</p>
+      <h2>49.4%</h2>
+      <p class="muted">Model performance</p>
+    </div>
+
+    <div class="card">
+      <p class="muted">Always-UP Baseline</p>
+      <h2>53.4%</h2>
+      <p class="muted">Baseline accuracy</p>
+    </div>
+
+    <div class="card">
+      <p class="muted">ROC-AUC</p>
+      <h2>47.1%</h2>
+      <p class="muted">Classification ability</p>
+    </div>
+  </div>
+
+  <div class="workspace">
+
+    <div class="card">
+      <h3 class="section-title">Try a Candlestick Chart</h3>
+
+      <p class="info">
+        Upload a chart representing 20 trading days.
+        The model's intended task is to classify the
+        direction over the following 5 trading days.
+      </p>
+
+      <label class="upload-area" for="chartUpload">
+        <p>＋ Choose a chart image</p>
+        <p class="muted">PNG or JPG</p>
+      </label>
+
+      <input type="file" id="chartUpload"
+             accept="image/png,image/jpeg">
+
+      <img id="preview" alt="Uploaded chart preview">
+
+      <button id="demoButton" disabled>
+        Run Model
+      </button>
+
+      <div class="result" id="result">
+        <h3>Model Connection</h3>
+        <p id="resultText" class="info"></p>
+      </div>
+
+      <p class="warning">
+        Demo interface only: the trained PyTorch model
+        is not connected yet. Uploading an image does
+        not generate a real prediction.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">About the Model</h3>
+
+      <div class="info">
+        <p><strong>Architecture:</strong> Convolutional Neural Network</p>
+        <p><strong>Framework:</strong> PyTorch</p>
+        <p><strong>Input:</strong> RGB candlestick chart</p>
+        <p><strong>Image dimensions:</strong> 256 × 256</p>
+        <p><strong>Input window:</strong> 20 trading days</p>
+        <p><strong>Prediction horizon:</strong> 5 trading days</p>
+        <p><strong>Classes:</strong> UP (1), DOWN (0)</p>
+      </div>
+
+      <hr style="border-color:#334155; margin:20px 0;">
+
+      <h3 class="section-title">Project Objective</h3>
+
+      <p class="info">
+        We investigate whether visual patterns in
+        candlestick charts contain information that
+        helps distinguish future UP and DOWN price
+        movements.
+      </p>
+
+      <p class="warning">
+        Current evaluation results do not demonstrate
+        performance above the always-UP baseline.
+        This is an experimental educational project,
+        not a stock prediction or investment tool.
+      </p>
+    </div>
+
+  </div>
+
+  <footer>
+    StockVision CNN · AI Collective · Educational Research Demo
+  </footer>
+
+</div>
+
+<script>
+  const upload = document.getElementById("chartUpload");
+  const preview = document.getElementById("preview");
+  const button = document.getElementById("demoButton");
+  const result = document.getElementById("result");
+  const resultText = document.getElementById("resultText");
+
+  upload.addEventListener("change", function () {
+    const file = upload.files[0];
+
+    if (!file) return;
+
+    if (!["image/png", "image/jpeg"].includes(file.type)) {
+      alert("Please upload a PNG or JPG image.");
+      upload.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+      preview.src = event.target.result;
+      preview.style.display = "block";
+      button.disabled = false;
+      result.style.display = "none";
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  button.addEventListener("click", function () {
+    result.style.display = "block";
+    resultText.textContent =
+      "Image uploaded successfully! The frontend is ready, " +
+      "but a backend connection to the trained PyTorch model " +
+      "is required before an actual UP/DOWN prediction can run.";
+  });
+</script>
+
+</body>
+</html>

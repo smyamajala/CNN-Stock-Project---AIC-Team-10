@@ -15,6 +15,7 @@ def train(model, train_loader, val_loader, epochs=10, lr=0.001, save_path="model
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)  # nudges the weights to lower the loss
 
     history = {"train_loss": [], "val_loss": []}
+    best_val_loss = float("inf")  # start huge, so epoch 1 always wins
     for epoch in range(epochs):  # 1 epoch = the model sees every training picture once
         model.train()  # training mode
         total = 0.0
@@ -34,12 +35,10 @@ def train(model, train_loader, val_loader, epochs=10, lr=0.001, save_path="model
         history["val_loss"].append(val_loss)
         print(f"epoch {epoch + 1}/{epochs}  train loss {train_loss:.4f}  val loss {val_loss:.4f}")
 
-    # best_val_loss = float('inf')  # inside epoch loop
-    # if val_loss < best_val_loss:
-    #     best_val_loss = val_loss
-    #     torch.save(model.state_dict(), save_path)  # save the best model weights
+        if val_loss < best_val_loss:  # best epoch so far? save it
+            best_val_loss = val_loss
+            torch.save(model.state_dict(), save_path)  # state_dict = just the learned numbers
 
-    torch.save(model.state_dict(), save_path)  # state_dict = just the learned numbers
     return history
 
 
@@ -64,5 +63,6 @@ if __name__ == "__main__":
 
     train_loader, val_loader, _ = get_dataloaders()  # _ = test loader, unused on purpose
     # Hyperparameters (write the ones you try here): lr=0.001, epochs=10, seed=0
-    history = train(StockCNN(), train_loader, val_loader, epochs=10, lr=0.001)
+    torch.manual_seed(0)  # before StockCNN(), so the starting weights are the same every run
+    history = train(StockCNN(), train_loader, val_loader, epochs=10, lr=0.001, seed=0)
     plot_loss(history)  # saves loss_plot.png

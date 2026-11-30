@@ -375,7 +375,7 @@ def get_dataloaders():
     # ======================================
 
     train_loader = DataLoader(
-        train_dataset, sample_candlesticks
+        train_dataset,
         batch_size=DataConfig.batch_size, 
         shuffle=True,
         num_workers=0

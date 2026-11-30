@@ -22,7 +22,7 @@ from torch.utils.data import DataLoader, Subset
 # 1. CONFIGURATION
 # ==========================================
 
-DATA_DIR = "sample_candlesticks"
+DATA_DIR ="sample_candlesticks"
 MANIFEST = "sample_manifest.csv"
 
 

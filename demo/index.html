@@ -134,6 +134,12 @@
       display: none;
     }
 
+    .prediction {
+      font-size: 30px;
+      font-weight: bold;
+      margin: 12px 0;
+    }
+
     .warning {
       color: #fbbf24;
       font-size: 13px;
@@ -220,14 +226,25 @@
       </button>
 
       <div class="result" id="result">
-        <h3>Model Connection</h3>
+        <h3>Model Prediction</h3>
+
+        <p id="prediction" class="prediction"></p>
+
+        <p id="confidence" class="info"></p>
+
+        <hr style="border-color:#334155; margin:15px 0;">
+
+        <p id="downProbability" class="info"></p>
+        <p id="upProbability" class="info"></p>
+
         <p id="resultText" class="info"></p>
       </div>
 
       <p class="warning">
-        Demo interface only: the trained PyTorch model
-        is not connected yet. Uploading an image does
-        not generate a real prediction.
+        Experimental educational project. Model confidence
+        represents its output score, not the probability
+        that the prediction is correct. This is not
+        investment advice.
       </p>
     </div>
 
@@ -276,8 +293,14 @@
   const preview = document.getElementById("preview");
   const button = document.getElementById("demoButton");
   const result = document.getElementById("result");
+
+  const prediction = document.getElementById("prediction");
+  const confidence = document.getElementById("confidence");
+  const downProbability = document.getElementById("downProbability");
+  const upProbability = document.getElementById("upProbability");
   const resultText = document.getElementById("resultText");
 
+  // Display uploaded image
   upload.addEventListener("change", function () {
     const file = upload.files[0];
 
@@ -286,6 +309,9 @@
     if (!["image/png", "image/jpeg"].includes(file.type)) {
       alert("Please upload a PNG or JPG image.");
       upload.value = "";
+      button.disabled = true;
+      preview.style.display = "none";
+      result.style.display = "none";
       return;
     }
 
@@ -301,12 +327,67 @@
     reader.readAsDataURL(file);
   });
 
-  button.addEventListener("click", function () {
+  // Send image to Flask backend and get prediction
+  button.addEventListener("click", async function () {
+
+    const file = upload.files[0];
+
+    if (!file) {
+      alert("Please upload a chart image first.");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Running Model...";
+
     result.style.display = "block";
-    resultText.textContent =
-      "Image uploaded successfully! The frontend is ready, " +
-      "but a backend connection to the trained PyTorch model " +
-      "is required before an actual UP/DOWN prediction can run.";
+    prediction.textContent = "Processing...";
+    confidence.textContent = "";
+    downProbability.textContent = "";
+    upProbability.textContent = "";
+    resultText.textContent = "";
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const response = await fetch("/api/predict", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Prediction failed.");
+      }
+
+      // Display actual CNN prediction
+      prediction.textContent = data.prediction;
+      confidence.textContent =
+        "Model output confidence: " + data.confidence + "%";
+
+      downProbability.textContent =
+        "DOWN score: " + data.probabilities.DOWN + "%";
+
+      upProbability.textContent =
+        "UP score: " + data.probabilities.UP + "%";
+
+      resultText.textContent =
+        "Prediction generated successfully by the trained CNN.";
+
+      prediction.style.color =
+        data.prediction === "UP" ? "#4ade80" : "#f87171";
+
+    } catch (error) {
+      prediction.textContent = "Prediction Error";
+      prediction.style.color = "#fbbf24";
+      resultText.textContent = error.message;
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Run Model";
+    }
   });
 </script>
 
